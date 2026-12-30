@@ -479,6 +479,59 @@ export function createSteppedHill(sx = 1.2, sy = 0.62, sz = 1.6, seed = 1) {
   cap.position.y = 4.6;
   g.add(cap);
 
+  // Uneven exposed rock strata break the simple stepped-cylinder silhouette into
+  // layered ridges and natural low-poly buttresses.
+  const strataGeo = new THREE.CylinderGeometry(5.05, 6.25, 1.05, 9, 2);
+  const strataPos = strataGeo.attributes.position;
+  for (let i = 0; i < strataPos.count; i++) {
+    const x = strataPos.getX(i);
+    const y = strataPos.getY(i);
+    const z = strataPos.getZ(i);
+    const n = 0.9 + hash(seed + 71 + i * 2.17 + x * 0.3 + z * 0.2) * 0.2;
+    strataPos.setXYZ(i, x * n, y + (hash(seed + i * 4.3) - 0.5) * 0.16, z * n);
+  }
+  applyVerticalGradient(strataGeo, 0x806d57, 0xb79a70, null, 0.08, seed + 81);
+  strataGeo.computeVertexNormals();
+  const strata = shadow(new THREE.Mesh(strataGeo, mat(0xffffff, { roughness: 0.98, flatShading: true, vertexColors: true })), false, true);
+  strata.position.y = 2.25;
+  g.add(strata);
+
+  // Offset angular ridgelines add a broken skyline instead of a flat plateau rim.
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + hash(seed + i * 9) * 0.28;
+    const peakGeo = new THREE.ConeGeometry(2.0 + hash(seed + i * 13) * 0.8, 3.2 + hash(seed + i * 17) * 1.6, 5, 2);
+    const pp = peakGeo.attributes.position;
+    for (let j = 0; j < pp.count; j++) {
+      const x = pp.getX(j), y = pp.getY(j), z = pp.getZ(j);
+      const n = 0.88 + hash(seed + i * 31 + j * 1.71) * 0.24;
+      pp.setXYZ(j, x * n, y + (hash(seed + j * 7.1) - 0.5) * 0.22, z * n);
+    }
+    applyVerticalGradient(peakGeo, 0x806b55, 0xc3aa80, null, 0.1, seed + 91 + i);
+    peakGeo.computeVertexNormals();
+    const peak = shadow(new THREE.Mesh(peakGeo, mat(0xffffff, { roughness: 0.96, flatShading: true, vertexColors: true })), false, true);
+    peak.position.set(Math.cos(angle) * 3.4, 4.4 + hash(seed + i * 5) * 0.45, Math.sin(angle) * 3.4);
+    peak.rotation.y = angle * 0.7;
+    g.add(peak);
+  }
+
+  // Faceted rock shoulders and small hardy shrubs soften the cliff-to-grass transition.
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2 + hash(seed + i * 11) * 0.2;
+    const rock = createGradedBlob(
+      0.95 + hash(seed + i * 7) * 0.45,
+      0x75634f, 0xb39a76, seed + 111 + i,
+      1.35, 0.72, 1.0
+    );
+    rock.position.set(Math.cos(angle) * 5.1, 0.85 + hash(seed + i * 3) * 0.35, Math.sin(angle) * 5.1);
+    g.add(rock);
+  }
+  for (let i = 0; i < 3; i++) {
+    const shrub = createGradedBlob(0.72, 0x47783a, 0x81b85a, seed + 151 + i, 1.25, 0.7, 1.1);
+    const angle = i * 2.1 + seed * 0.03;
+    shrub.position.set(Math.cos(angle) * 3.6, 3.55, Math.sin(angle) * 3.6);
+    g.add(shrub);
+  }
+
   g.scale.set(sx, sy, sz);
   return g;
 }
