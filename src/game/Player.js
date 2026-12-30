@@ -140,7 +140,7 @@ export class Player {
     const onPier = Math.abs(x) < 2.65 && z <= -40.5;
     const minZ = onPier ? -60.0 : -52.2;
     x = Math.max(-42.5, Math.min(42.5, x));
-    z = Math.max(minZ, Math.min(44.0, z));
+    z = Math.max(minZ, Math.min(67.0, z));
 
     // Push out of moving residents first, so static walls below always have the final say
     for (const n of this.world.dynamicColliders) {
