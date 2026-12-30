@@ -67,7 +67,7 @@ export class Vehicle {
 
   // True if a circle overlaps the world edge, a solid box or another moving body
   blocked(x, z, r, y) {
-    if (Math.abs(x) + r > 43 || z - r < -40.6 || z + r > 44.5) return true;
+    if (Math.abs(x) + r > 43 || z - r < -40.6 || z + r > 67.5) return true;
     for (const c of this.world.colliders) {
       if (c.maxY <= y + 0.25) continue;
       if (Math.hypot(x - Math.max(c.minX, Math.min(x, c.maxX)), z - Math.max(c.minZ, Math.min(z, c.maxZ))) < r) return true;
