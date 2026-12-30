@@ -434,7 +434,7 @@ function boot() {
     // HUD updates
     if (mode === 'playing') {
       hud.updateStats(player, world.getZoneName(player.position.x, player.position.z));
-      hud.updateProgress(missionSystem);
+      hud.updateProgress(missionSystem, inventory);
       hud.setInteractPrompt(hud.isDialogueOpen() || hud.isMapOpen() ? null : driving ? { verb: 'Exit Vehicle' } : activeTarget);
       hud.renderMinimap(player);
       if (hud.isMapOpen()) {
