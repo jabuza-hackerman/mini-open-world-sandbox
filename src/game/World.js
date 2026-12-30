@@ -45,9 +45,9 @@ export class World {
     this.elevatedSurfaces = []; // { minX, maxX, minZ, maxZ, height } or circular { cx, cz, r, height }
 
     // Single source of truth for Minimap & Full Map rendering
-    this.bounds = { minX: -48, maxX: 48, minZ: -64, maxZ: 46 };
+    this.bounds = { minX: -48, maxX: 48, minZ: -64, maxZ: 70 };
     this.mapData = {
-      bounds: { minX: -48, maxX: 48, minZ: -64, maxZ: 46 },
+      bounds: { minX: -48, maxX: 48, minZ: -64, maxZ: 70 },
       roads: [],
       buildings: [],
       waterRects: [],
@@ -67,6 +67,7 @@ export class World {
     this._buildOakPark();
     this._buildCommercialAndGasStation();
     this._buildBeachAndBoardwalk();
+    this._buildSouthernExtension();
     this._buildPerimeterScenery();
     this._buildClouds();
     this._buildHiddenSpots();
@@ -179,7 +180,7 @@ export class World {
 
   _buildTerrainAndWater() {
     // Main lush stylized low-poly grass base with subtle flat-shaded vertex tonal facets
-    const grassGeo = new THREE.PlaneGeometry(140, 108, 24, 18);
+    const grassGeo = new THREE.PlaneGeometry(164, 132, 30, 24);
     grassGeo.rotateX(-Math.PI / 2);
     const gPos = grassGeo.attributes.position;
     const gColors = new Float32Array(gPos.count * 3);
@@ -460,7 +461,7 @@ export class World {
       [-6.5, -6.5], [6.5, -5.2],
       [6.5, 2.8], [-6.5, -22.5],
       [6.5, -22.5], [-6.5, 28.0],
-      [6.5, 28.0], [15.5, -1.8], [24.2, -6.2],
+      [6.5, 28.0], [10.6, -5.8], [24.2, -6.2],
     ];
     for (const [lx, lz] of lampPositions) {
       const lamp = createStreetLamp();
@@ -688,9 +689,9 @@ export class World {
       [21.8, -22.5, 'green', 0.95, 19],
       [30.5, -20.5, 'pink', 0.88, 23],
       [10.8, 34.8, 'orange', 0.9, 31],
-      [-10.8, 35.2, 'green', 0.95, 37],
+      [-8.8, 37.2, 'green', 0.95, 37],
       [22.4, 26.8, 'gold', 0.9, 41],
-      [-22.2, 26.8, 'green', 0.96, 43],
+      [-23.8, 24.8, 'green', 0.96, 43],
     ];
     for (const [tx, tz, type, sc, sd] of residentialTrees) {
       const t = createTree(type, sc, sd);
@@ -798,14 +799,14 @@ export class World {
     gas.position.set(-14.6, 0.02, -24.2);
     this.scene.add(gas);
     // Concrete apron slab: BoxGeometry(12.2, 0.14, 9.2) at local y=0.07 in group at y=0.02 -> top = 0.16
-    this.addSurface(-14.6 - 6.1, -14.6 + 6.1, -24.2 - 4.6, -24.2 + 4.6, 0.16);
+    this.addSurface(-14.6 - 8.0, -14.6 + 8.0, -24.2 - 7.0, -24.2 + 7.0, 0.16);
     // Colliders for pillars, island, and booth (you can walk right under the canopy!)
-    this.addBoxCollider(-14.6, -24.2, 6.3, 1.35, 2.2, 'Fuel Pumps');
+    this.addBoxCollider(-14.6, -24.2, 9.0, 1.65, 2.2, 'Fuel Pumps');
     this.addBoxCollider(-16.2, -30.0, 5.4, 3.4, 3.4, 'Gas Kiosk', { occludesCamera: true });
-    for (const [px, pz] of [[-18.8, -26.2], [-10.4, -26.2], [-18.8, -22.2], [-10.4, -22.2]]) {
-      this.addBoxCollider(px, pz, 0.85, 0.85, 4.8, 'Canopy Pillar');
+    for (const [px, pz] of [[-20.4, -26.7], [-8.8, -26.7], [-20.4, -21.7], [-8.8, -21.7]]) {
+      this.addBoxCollider(px, pz, 0.9, 0.9, 4.8, 'Canopy Pillar');
     }
-    this.mapData.buildings.push({ x: -20.4, z: -27.7, w: 11.6, d: 7.0, color: '#e07b3c', label: 'GAS' });
+    this.mapData.buildings.push({ x: -22.6, z: -31.2, w: 16.0, d: 14.0, color: '#e07b3c', label: 'SUN GAS' });
     this.mapData.pois.push({ x: -12.8, z: -22.8, name: 'Gas Station' });
 
     // North-west Commercial skyline framing the ocean corridor
@@ -928,6 +929,69 @@ export class World {
       this.addBoxCollider(px, pz, 0.72, 0.72, 5, 'Palm Tree');
       this.mapData.trees.push({ x: px, z: pz, c: '#5ba144', r: 1.5 });
     }
+  }
+
+  _buildSouthernExtension() {
+    // A connected southern neighborhood extension beyond the original town connector.
+    const roadMat = mat(0x52565d, { roughness: 0.94 });
+    const sidewalkMat = mat(0xd1d4d8, { roughness: 0.9 });
+    const addRoad = (x, z, w, d) => {
+      const road = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), roadMat);
+      road.position.set(x, 0.024, z);
+      road.receiveShadow = true;
+      this.scene.add(road);
+      this.mapData.roads.push({ x: x - w / 2, z: z - d / 2, w, d });
+      this.addSurface(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0.044);
+    };
+    const addWalk = (x, z, w, d) => {
+      const walk = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), sidewalkMat);
+      walk.position.set(x, 0.08, z);
+      walk.receiveShadow = true;
+      this.scene.add(walk);
+      this.addSurface(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0.16);
+    };
+
+    // Extend the existing north-south avenue and the two loop streets into the new district.
+    addRoad(0, 54.0, 10.0, 26.0);
+    addRoad(-36.8, 54.0, 7.4, 26.0);
+    addRoad(36.8, 54.0, 7.4, 26.0);
+    addRoad(0, 65.0, 81.0, 6.2);
+    addRoad(0, 48.0, 81.0, 6.2);
+    for (const x of [-20.2, 20.2]) {
+      addWalk(x, 55.5, 2.4, 13.0);
+      addWalk(x, 48.0, 25.6, 2.2);
+      addWalk(x, 63.0, 25.6, 2.2);
+    }
+
+    const homes = [
+      { x: -20.0, z: 55.0, rotation: Math.PI, label: 'Southwest Garden Home', wallColor: 0xe9dfc8, roofColor: 0x6b8297, doorColor: 0xd77a4a },
+      { x: 20.0, z: 55.0, rotation: 0, label: 'Southeast Garden Home', wallColor: 0xe5ead8, roofColor: 0x66845b, doorColor: 0x4c788e },
+    ];
+    for (const home of homes) {
+      const house = createHouse({ ...home, width: 7.6, depth: 6.6, height: 3.5 });
+      house.position.set(home.x, 0, home.z);
+      house.rotation.y = home.rotation;
+      this.scene.add(house);
+      this.addBoxCollider(home.x, home.z, 8.0, 7.0, 7, home.label, { occludesCamera: true });
+      this._addHousePorchAndStep(home.x, home.z, home.rotation, 7.6, 6.6, home.label);
+      this.mapData.buildings.push({
+        x: home.x - 4.0, z: home.z - 3.5, w: 8.0, d: 7.0,
+        color: `#${home.roofColor.toString(16).padStart(6, '0')}`,
+      });
+    }
+
+    // Low planting beds and trees define the new residential street without blocking porches.
+    for (const [x, z, type, seed] of [
+      [-31.0, 57.0, 'gold', 151], [-9.0, 57.0, 'orange', 157],
+      [9.0, 57.0, 'green', 163], [31.0, 57.0, 'pink', 167],
+    ]) {
+      const tree = createTree(type, 0.88, seed);
+      tree.position.set(x, 0, z);
+      this.scene.add(tree);
+      this.addBoxCollider(x, z, 0.85, 0.85, 4.2, 'Tree');
+      this.mapData.trees.push({ x, z, c: type === 'gold' ? '#e5b83b' : type === 'orange' ? '#ea8636' : type === 'pink' ? '#e084a4' : '#62a64b', r: 1.25 });
+    }
+    this.mapData.pois.push({ x: 0, z: 55.0, name: 'Garden District' });
   }
 
   _buildPerimeterScenery() {
