@@ -1010,7 +1010,7 @@ export class World {
     }
 
     // Two-tone low-poly stepped coastal bluffs along East & West flanks
-    for (let z = -26; z <= 38; z += 16) {
+    for (let z = -26; z <= 54; z += 16) {
       for (const side of [-1, 1]) {
         const bluff = createSteppedHill(1.18, 0.68, 1.58, z * side + 100);
         bluff.position.set(side * 51, -0.6, z);
@@ -1034,7 +1034,7 @@ export class World {
     for (let x = -38; x <= 38; x += 12) {
       if (Math.abs(x) < 6) continue;
       const t = createTree(x % 24 === 0 ? 'gold' : 'green', 1.18, x + 200);
-      t.position.set(x, 0, 46.5);
+      t.position.set(x, 0, 69.0);
       this.scene.add(t);
     }
   }
