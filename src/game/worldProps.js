@@ -139,64 +139,63 @@ function createGradedBlob(radius, botColor, topColor, seed = 1, sx = 1, sy = 0.9
 
 export function createTree(type = 'green', scale = 1, seed = 1) {
   const g = new THREE.Group();
-  const trunkMat = mat(0x7c5438, { roughness: 0.94 });
-  const rootMat = mat(0x66432c, { roughness: 0.96 });
-  const trunkH = 2.05 + hash(seed) * 0.48;
+  const trunkMat = mat(0x765037, { roughness: 0.96 });
+  const barkLight = mat(0x98704b, { roughness: 0.94 });
+  const rootMat = mat(0x62452f, { roughness: 0.98 });
+  const trunkH = 2.15 + hash(seed) * 0.48;
+  const leanX = (hash(seed + 9) - 0.5) * 0.16;
+  const leanZ = (hash(seed + 14) - 0.5) * 0.16;
 
-  // Flared low-poly root base anchors the tree solidly into the grass
-  const root = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.41, 0.48, 6), rootMat));
-  root.position.y = 0.24;
+  const root = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 0.42, 7), rootMat));
+  root.position.y = 0.21;
   root.rotation.y = hash(seed + 4) * Math.PI;
   g.add(root);
 
-  // Tapered main trunk with gentle organic lean
-  const leanX = (hash(seed + 9) - 0.5) * 0.12;
-  const leanZ = (hash(seed + 14) - 0.5) * 0.12;
-  const trunk = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, trunkH, 6), trunkMat));
-  trunk.position.set(leanX * trunkH * 0.25, trunkH * 0.5 + 0.12, leanZ * trunkH * 0.25);
+  const trunk = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.25, trunkH, 7), trunkMat));
+  trunk.position.set(leanX * 0.35, trunkH * 0.5 + 0.12, leanZ * 0.35);
   trunk.rotation.set(leanZ, hash(seed + 5) * Math.PI, -leanX);
   g.add(trunk);
 
-  // Compact angled limb stub tucked into the underside of the crown
-  const branchA = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.11, 0.85, 5), trunkMat));
-  const bAng = hash(seed + 19) * Math.PI * 2;
-  branchA.position.set(Math.cos(bAng) * 0.28, trunkH - 0.05, Math.sin(bAng) * 0.28);
-  branchA.rotation.order = 'YXZ';
-  branchA.rotation.set(0, -bAng, -0.68);
-  g.add(branchA);
+  // Visible branching structure gives the canopy a believable support silhouette.
+  for (let i = 0; i < 3; i++) {
+    const a = hash(seed + 19 + i * 7) * Math.PI * 2;
+    const length = 0.82 + hash(seed + i * 13) * 0.34;
+    const branch = shadow(new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.095, length, 5), barkLight
+    ));
+    branch.position.set(
+      leanX * trunkH * 0.35 + Math.cos(a) * 0.34,
+      trunkH * 0.73 + i * 0.13,
+      leanZ * trunkH * 0.35 + Math.sin(a) * 0.34
+    );
+    branch.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7);
+    g.add(branch);
+  }
 
-  // Cohesive sunlit-to-shaded stylized palettes harmonized with sky & character sprite
   const palettes = {
-    green: { dark: 0x45803b, mid: 0x62a64b, top: 0x84c65c },
-    olive: { dark: 0x567939, mid: 0x769f4a, top: 0x99bf5c },
-    orange: { dark: 0xc25d27, mid: 0xea8636, top: 0xf9b24e },
-    gold: { dark: 0xbf8c24, mid: 0xe5b83b, top: 0xf8d762 },
-    pink: { dark: 0xbd6083, mid: 0xe084a4, top: 0xf5acc4 },
+    green: { dark: 0x3d7435, mid: 0x5b9c43, top: 0x83c65b },
+    olive: { dark: 0x4e7135, mid: 0x759747, top: 0xa4c768 },
+    orange: { dark: 0xb95025, mid: 0xe27a31, top: 0xf6ae4a },
+    gold: { dark: 0xa97a1e, mid: 0xd8aa32, top: 0xf4d05d },
+    pink: { dark: 0xa94f74, mid: 0xd7799c, top: 0xf2a9c1 },
   };
   const pal = palettes[type] || palettes.green;
+  const cx = leanX * trunkH * 0.45;
+  const cz = leanZ * trunkH * 0.45;
+  const addCrown = (radius, x, y, z, sx, sy, sz, toneA, toneB, offset) => {
+    const crown = createGradedBlob(radius, toneA, toneB, seed + offset, sx, sy, sz);
+    crown.position.set(cx + x, trunkH + y, cz + z);
+    g.add(crown);
+  };
 
-  const crownX = leanX * trunkH * 0.45;
-  const crownZ = leanZ * trunkH * 0.45;
-
-  // Lower shaded canopy tier
-  const main = createGradedBlob(1.36, pal.dark, pal.mid, seed + 1, 1.12, 0.82, 1.08);
-  main.position.set(crownX, trunkH + 0.96, crownZ);
-  g.add(main);
-
-  // Flanking mid-tier foliage clusters with subtle alternating orientation
-  const sideAng = hash(seed + 23) * Math.PI * 2;
-  const sideA = createGradedBlob(0.9, pal.dark, pal.mid, seed + 7, 1.06, 0.84, 1.0);
-  sideA.position.set(crownX + Math.cos(sideAng) * 0.78, trunkH + 0.68, crownZ + Math.sin(sideAng) * 0.62);
-  g.add(sideA);
-
-  const sideB = createGradedBlob(0.84, pal.mid, pal.top, seed + 13, 1.02, 0.86, 1.0);
-  sideB.position.set(crownX - Math.cos(sideAng + 0.4) * 0.72, trunkH + 0.92, crownZ - Math.sin(sideAng + 0.4) * 0.56);
-  g.add(sideB);
-
-  // Sunlit crown cap giving unmistakable tiered silhouette against the cerulean sky
-  const top = createGradedBlob(0.74, pal.mid, pal.top, seed + 21, 1.08, 0.78, 1.08);
-  top.position.set(crownX + 0.06, trunkH + 1.84, crownZ - 0.04);
-  g.add(top);
+  // Interlocking lower, middle and upper foliage masses create a fuller silhouette
+  // while retaining visible facets and gaps between the canopy lobes.
+  addCrown(1.18, 0, 0.72, 0, 1.16, 0.82, 1.12, pal.dark, pal.mid, 1);
+  addCrown(0.82, -0.78, 0.86, 0.12, 1.08, 0.86, 1.0, pal.dark, pal.mid, 7);
+  addCrown(0.86, 0.76, 0.9, -0.1, 1.04, 0.82, 1.02, pal.mid, pal.top, 13);
+  addCrown(0.78, -0.12, 1.42, -0.62, 1.08, 0.88, 1.0, pal.mid, pal.top, 21);
+  addCrown(0.72, 0.18, 1.58, 0.62, 1.02, 0.82, 1.08, pal.mid, pal.top, 29);
+  addCrown(0.58, 0.02, 2.02, -0.02, 1.08, 0.78, 1.08, pal.top, pal.top, 37);
 
   g.scale.setScalar(scale);
   return g;
@@ -296,17 +295,29 @@ export function createPalmTree(scale = 1, seed = 1) {
 
 export function createGrassTuft(seed = 1) {
   const g = new THREE.Group();
-  const mDark = mat(0x4f8a3c, { side: THREE.DoubleSide, roughness: 0.92 });
-  const mBright = mat(hash(seed) > 0.45 ? 0x77ba52 : 0x88c75e, { side: THREE.DoubleSide, roughness: 0.9 });
-  const bladeCount = 5;
+  const dark = mat(0x477d36, { side: THREE.DoubleSide, roughness: 0.94 });
+  const mid = mat(0x68a847, { side: THREE.DoubleSide, roughness: 0.92 });
+  const bright = mat(hash(seed) > 0.45 ? 0x91c95c : 0x7fbd50, { side: THREE.DoubleSide, roughness: 0.9 });
+  const bladeCount = 9;
   for (let i = 0; i < bladeCount; i++) {
-    const h = (i % 2 === 0 ? 0.36 : 0.26) + hash(seed + i) * 0.14;
-    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.068, h, 3), i % 2 === 0 ? mBright : mDark);
-    const a = (i / bladeCount) * Math.PI * 2 + seed;
-    blade.position.set(Math.cos(a) * 0.1, h * 0.44, Math.sin(a) * 0.1);
-    blade.rotation.z = -Math.cos(a) * (0.28 + hash(seed + i * 2) * 0.18);
-    blade.rotation.x = Math.sin(a) * (0.28 + hash(seed + i * 3) * 0.18);
+    const a = (i / bladeCount) * Math.PI * 2 + hash(seed + 2) * 0.7;
+    const h = 0.3 + hash(seed + i * 2.3) * 0.34;
+    const width = 0.055 + hash(seed + i * 4.1) * 0.035;
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(width, h, 3), i % 3 === 0 ? bright : (i % 2 ? mid : dark));
+    blade.position.set(Math.cos(a) * (0.08 + hash(seed + i) * 0.13), h * 0.43, Math.sin(a) * (0.08 + hash(seed + i * 3) * 0.13));
+    blade.rotation.z = -Math.cos(a) * (0.24 + hash(seed + i * 5) * 0.28);
+    blade.rotation.x = Math.sin(a) * (0.24 + hash(seed + i * 7) * 0.28);
     g.add(blade);
+  }
+
+  // A few broad ground leaves break up the pointed blade silhouette.
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + seed * 0.17;
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.09, 4), i === 1 ? bright : mid);
+    leaf.position.set(Math.cos(a) * 0.18, 0.055, Math.sin(a) * 0.18);
+    leaf.rotation.z = -Math.cos(a) * 0.22;
+    leaf.rotation.x = Math.sin(a) * 0.22;
+    g.add(leaf);
   }
   return g;
 }
@@ -1044,50 +1055,74 @@ export function createStreetLamp() {
 
 export function createFountain() {
   const g = new THREE.Group();
-  const stone = mat(0xb8bcc0, { roughness: 0.92 });
-  const stoneDark = mat(0x9ca2a8, { roughness: 0.94 });
-  const water = mat(0x49c6e8, { roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.9 });
-  const foamRingMat = mat(0xeaf9ff, { roughness: 0.65, transparent: true, opacity: 0.72 });
+  const stone = mat(0xb9bdc0, { roughness: 0.94 });
+  const stoneDark = mat(0x858e95, { roughness: 0.96 });
+  const stoneLight = mat(0xd4d6d5, { roughness: 0.9 });
+  const water = mat(0x45c5e5, { roughness: 0.2, metalness: 0.04, transparent: true, opacity: 0.88, side: THREE.DoubleSide, unique: true });
+  const waterLight = mat(0xc9f5ff, { roughness: 0.28, transparent: true, opacity: 0.56, side: THREE.DoubleSide, unique: true });
 
-  const outer = shadow(new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.48, 0.65, 8), stone));
-  outer.position.y = 0.32;
+  // Broad octagonal plinth with a darker inset course and a crisp stone coping.
+  const base = shadow(new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.58, 0.5, 8), stoneDark));
+  base.position.y = 0.25;
+  g.add(base);
+  const outer = shadow(new THREE.Mesh(new THREE.CylinderGeometry(2.34, 2.42, 0.46, 8), stone));
+  outer.position.y = 0.62;
   g.add(outer);
+  const coping = shadow(new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.34, 0.16, 8), stoneLight));
+  coping.position.y = 0.91;
+  g.add(coping);
 
-  const rim = shadow(new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.38, 0.12, 8), stoneDark));
-  rim.position.y = 0.64;
-  g.add(rim);
-
-  const basinWater = new THREE.Mesh(new THREE.CylinderGeometry(2.04, 2.04, 0.12, 8), water);
-  basinWater.position.y = 0.61;
+  const basinWater = new THREE.Mesh(new THREE.CircleGeometry(2.12, 32), water);
+  basinWater.rotation.x = -Math.PI / 2;
+  basinWater.position.y = 0.91;
   g.add(basinWater);
 
-  // Subtle low-poly splash ring around central pedestal
-  const splash = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.88, 8).rotateX(-Math.PI / 2), foamRingMat);
-  splash.position.y = 0.68;
-  g.add(splash);
-
-  const pedestal = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.58, 1.85, 8), stone));
-  pedestal.position.y = 1.3;
+  // Low inner ledge gives the basin visible depth rather than a flat blue disk.
+  const innerLedge = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.08, 0.18, 8), stoneDark));
+  innerLedge.position.y = 0.98;
+  g.add(innerLedge);
+  const pedestal = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.55, 1.28, 8), stone));
+  pedestal.position.y = 1.68;
   g.add(pedestal);
-
-  const bowl = shadow(new THREE.Mesh(new THREE.CylinderGeometry(1.04, 0.48, 0.36, 8), stone));
-  bowl.position.y = 2.02;
+  const pedestalCap = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.46, 0.16, 8), stoneLight));
+  pedestalCap.position.y = 2.38;
+  g.add(pedestalCap);
+  const bowlStem = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 0.5, 8), stoneDark));
+  bowlStem.position.y = 2.68;
+  g.add(bowlStem);
+  const bowl = shadow(new THREE.Mesh(new THREE.CylinderGeometry(0.94, 0.48, 0.34, 8), stone));
+  bowl.position.y = 3.08;
   g.add(bowl);
+  const bowlRim = shadow(new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.92, 0.1, 8), stoneLight));
+  bowlRim.position.y = 3.28;
+  g.add(bowlRim);
 
-  const topWater = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.1, 8), water);
-  topWater.position.y = 2.18;
+  const topWater = new THREE.Mesh(new THREE.CircleGeometry(0.86, 24), water);
+  topWater.rotation.x = -Math.PI / 2;
+  topWater.position.y = 3.34;
   g.add(topWater);
 
-  // Bubbling spout droplets (animated in World.update)
+  const ripples = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.3 + i * 0.2, 0.34 + i * 0.2, 24), waterLight);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.925 + i * 0.001;
+    ring.userData.phase = i * 2.1;
+    g.add(ring);
+    ripples.push(ring);
+  }
+
   const drops = [];
   const dropMat = mat(0xd6f5ff, { transparent: true, opacity: 0.9 });
   for (let i = 0; i < 6; i++) {
-    const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 0), dropMat);
+    const d = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), dropMat);
     d.userData.phase = (i / 6) * Math.PI * 2;
     g.add(d);
     drops.push(d);
   }
   g.userData.drops = drops;
+  g.userData.waterSurfaces = [basinWater, topWater];
+  g.userData.waterRipples = ripples;
   return g;
 }
 
