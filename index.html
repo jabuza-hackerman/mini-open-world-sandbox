@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Open-World Sandbox — Phase 3</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas" aria-label="Mini Open-World Sandbox 3D Viewport"></canvas>
+
+      <!-- Diegetic 3D-projected interaction tags (e.g. [E] ENTER CAR, [E] Talk) -->
+      <div id="world-prompts" aria-hidden="true"></div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top-left card-panel">
+          <div class="hud-title">MINI OPEN-WORLD SANDBOX</div>
+          <div class="hud-health-row">
+            <span class="icon-heart" aria-hidden="true">&#10084;</span>
+            <div class="health-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="hud-health-fill" class="health-fill"></div>
+            </div>
+            <span id="hud-health-text" class="hud-health-text">100</span>
+          </div>
+          <div class="hud-money-row">
+            <span class="icon-coin" aria-hidden="true">$</span>
+            <span id="hud-money" class="hud-money">$100</span>
+            <span id="hud-zone" class="hud-zone">Main Street</span>
+          </div>
+          <div class="hud-phase-tag">PHASE 3 - VEHICLES</div>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="minimap-btn" class="minimap-wrap" type="button" title="Open Full Map (M)" aria-label="Open Full Map">
+            <canvas id="minimap-canvas" width="220" height="220"></canvas>
+            <span class="minimap-north">N</span>
+          </button>
+          <div id="hud-fps" class="hud-fps hidden">60 FPS</div>
+        </div>
+
+        <div class="hud-bottom-left card-panel controls-strip">
+          <div><kbd>WASD</kbd>: Move <span class="sep">|</span> <kbd>Shift</kbd>: Sprint</div>
+          <div><kbd>Space</kbd>: Jump <span class="sep">|</span> <kbd>E</kbd>: Interact</div>
+          <div><kbd>M</kbd>: Map <span class="sep">|</span> <kbd>RMB</kbd>: Rotate <span class="sep">|</span> <kbd>ESC</kbd>: Menu</div>
+        </div>
+
+        <div id="hud-interact-pill" class="interact-pill hidden">
+          Press <kbd>E</kbd> to <span id="hud-interact-verb">Interact</span>
+        </div>
+
+        <div id="dialogue-box" class="dialogue-box card-panel hidden" role="dialog" aria-label="Interaction Message">
+          <div class="dialogue-header">
+            <span id="dialogue-speaker" class="dialogue-speaker">Town Notice</span>
+            <span id="dialogue-badge" class="dialogue-badge">PHASE 1</span>
+          </div>
+          <p id="dialogue-text" class="dialogue-text"></p>
+          <div id="dialogue-choices" class="dialogue-choices"></div>
+          <div id="dialogue-hint" class="dialogue-footer">Press E or Esc to close</div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+      </div>
+
+      <!-- Full Map Modal (M) -->
+      <div id="map-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Town Map">
+        <div class="map-modal card-panel">
+          <div class="modal-header">
+            <h2>Harborview Town Map</h2>
+            <button id="map-close-btn" class="btn-icon" type="button" aria-label="Close Map">&times;</button>
+          </div>
+          <div class="map-body">
+            <canvas id="fullmap-canvas" width="760" height="560"></canvas>
+            <div class="map-legend">
+              <span class="leg-item"><i class="dot dot-player"></i>You</span>
+              <span class="leg-item"><i class="dot dot-car"></i>Red Sedan (Ph.3)</span>
+              <span class="leg-item"><i class="dot dot-npc"></i>Residents</span>
+              <span class="leg-item"><i class="dot dot-poi"></i>Landmarks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="main-menu" class="menu-overlay">
+        <div class="menu-card card-panel">
+          <div class="menu-kicker">INDIE 2.5D LOW-POLY EDITION</div>
+          <h1 class="menu-title">MINI OPEN-WORLD<br />SANDBOX</h1>
+          <p class="menu-sub">Phase 3 &middot; Vehicles</p>
+
+          <div class="menu-buttons">
+            <button id="btn-new-game" class="game-btn game-btn-primary" type="button">New Game</button>
+            <button id="btn-continue" class="game-btn" type="button" disabled>Continue</button>
+            <button id="btn-main-settings" class="game-btn" type="button">Settings</button>
+            <button id="btn-main-controls" class="game-btn" type="button">Controls</button>
+          </div>
+
+          <div id="save-hint" class="save-hint">No local save found yet.</div>
+        </div>
+      </div>
+
+      <!-- Pause Menu Overlay -->
+      <div id="pause-menu" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pause Menu">
+        <div class="pause-card card-panel">
+          <h2 class="pause-title">PAUSED</h2>
+          <p class="pause-sub">Harborview Town &middot; Phase 3</p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="game-btn game-btn-primary" type="button">Resume</button>
+            <button id="btn-save-game" class="game-btn" type="button">Save Game</button>
+            <button id="btn-pause-settings" class="game-btn" type="button">Settings</button>
+            <button id="btn-pause-controls" class="game-btn" type="button">Controls</button>
+            <button id="btn-return-menu" class="game-btn game-btn-danger" type="button">Return to Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+        <div class="submodal-card card-panel">
+          <div class="modal-header">
+            <h2>Settings</h2>
+            <button id="settings-close-btn" class="btn-icon" type="button" aria-label="Close Settings">&times;</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Shadow Quality</span>
+              <select id="setting-shadows" class="game-select">
+                <option value="high">High (Crisp 2048)</option>
+                <option value="balanced">Balanced (1024)</option>
+                <option value="off">Off (Fastest)</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>Camera Mode</span>
+              <select id="setting-camera" class="game-select">
+                <option value="classic">Classic 2.5D View</option>
+                <option value="high">Elevated Overview</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>Camera Zoom</span>
+              <input id="setting-zoom" type="range" min="0.72" max="1.45" step="0.02" value="1" />
+            </label>
+            <label class="setting-row checkbox-row">
+              <span>Show FPS Counter</span>
+              <input id="setting-fps" type="checkbox" />
+            </label>
+            <label class="setting-row checkbox-row">
+              <span>Show Floating World Prompts</span>
+              <input id="setting-prompts" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="submodal-actions">
+            <button id="btn-reset-save" class="game-btn game-btn-danger" type="button">Clear Saved Data</button>
+            <button id="btn-settings-done" class="game-btn game-btn-primary" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Modal -->
+      <div id="controls-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Controls">
+        <div class="submodal-card card-panel">
+          <div class="modal-header">
+            <h2>Controls</h2>
+            <button id="controls-close-btn" class="btn-icon" type="button" aria-label="Close Controls">&times;</button>
+          </div>
+          <div class="controls-table">
+            <div class="ctrl-row"><kbd>W A S D</kbd><span>Walk around town (Arrow keys also work)</span></div>
+            <div class="ctrl-row"><kbd>Shift</kbd><span>Sprint faster with dust puffs</span></div>
+            <div class="ctrl-row"><kbd>Space</kbd><span>Jump onto curbs, porches &amp; obstacles</span></div>
+            <div class="ctrl-row"><kbd>E</kbd><span>Interact with NPC, car, buildings &amp; signs</span></div>
+            <div class="ctrl-row"><kbd>W A S D</kbd><span>In a vehicle: drive, brake / reverse, steer (E to exit)</span></div>
+            <div class="ctrl-row"><kbd>M</kbd><span>Open / close full interactive town map</span></div>
+            <div class="ctrl-row"><kbd>Escape</kbd><span>Pause menu / close open dialog</span></div>
+            <div class="ctrl-row"><kbd>Right Drag</kbd><span>Rotate third-person camera around player</span></div>
+            <div class="ctrl-row"><kbd>Scroll</kbd><span>Zoom third-person camera in &amp; out</span></div>
+          </div>
+          <div class="submodal-actions">
+            <button id="btn-controls-done" class="game-btn game-btn-primary" type="button">Got It</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

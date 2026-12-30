@@ -1,0 +1,18 @@
+{
+  "name": "mini-open-world-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GTA-inspired 2.5D low-poly open-world sandbox with Terraria-inspired visuals (Phase 1 \u2014 Playable Foundation)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}
