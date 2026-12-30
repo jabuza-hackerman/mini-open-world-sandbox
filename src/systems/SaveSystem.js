@@ -25,7 +25,7 @@ export class SaveSystem {
   static saveGame(player, inventory, missionSystem, dialogue, vehicles = []) {
     try {
       const payload = {
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         player: {
           x: Number(player.position.x.toFixed(2)),
