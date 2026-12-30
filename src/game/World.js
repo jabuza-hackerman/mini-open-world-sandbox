@@ -724,6 +724,7 @@ export class World {
     fountain.position.set(19.6, 0.05, -3.5);
     this.scene.add(fountain);
     this.fountainDrops = fountain.userData.drops || [];
+    this.fountainWaterRipples = fountain.userData.waterRipples || [];
     this.addBoxCollider(19.6, -3.5, 4.7, 4.7, 2.8, 'Park Fountain');
     this.mapData.pois.push({ x: 19.6, z: -3.5, name: 'Oak Park' });
 
@@ -1046,12 +1047,20 @@ export class World {
       if (c.position.x > 78) c.position.x = -78;
     }
 
-    // Subtle fountain spout droplets
+    // Animate the fountain's droplets and soft concentric water ripples.
     for (const d of this.fountainDrops) {
       const p = ((elapsed * 1.45 + d.userData.phase) % (Math.PI * 2)) / (Math.PI * 2);
       const ang = d.userData.phase;
-      const r = p * 0.85;
-      d.position.set(Math.cos(ang) * r, 2.25 + Math.sin(p * Math.PI) * 0.85, Math.sin(ang) * r);
+      const r = p * 0.72;
+      d.position.set(Math.cos(ang) * r, 2.52 + Math.sin(p * Math.PI) * 0.68, Math.sin(ang) * r);
+    }
+    if (this.fountainWaterRipples) {
+      for (const ring of this.fountainWaterRipples) {
+        const phase = (elapsed * 0.42 + ring.userData.phase) % (Math.PI * 2);
+        const pulse = 0.82 + (Math.sin(phase) + 1) * 0.16;
+        ring.scale.setScalar(pulse);
+        ring.material.opacity = 0.28 + (Math.sin(phase) + 1) * 0.12;
+      }
     }
 
     // Gentle low-poly ocean wave ripple (flatShading updates face normals automatically)
