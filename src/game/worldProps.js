@@ -882,30 +882,30 @@ export function createGasStation() {
   const cream = mat(0xf2e9d2, { roughness: 0.85 });
 
   // Ground apron slab
-  const slab = shadow(new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.14, 9.2), concrete), false, true);
+  const slab = shadow(new THREE.Mesh(new THREE.BoxGeometry(16.0, 0.14, 14.0), concrete), false, true);
   slab.position.y = 0.07;
   g.add(slab);
 
   // Orange & cream canopy roof
-  const roofBottom = shadow(new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.46, 6.8), cream));
+  const roofBottom = shadow(new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.46, 8.4), cream));
   roofBottom.position.set(0, 4.35, 0);
   g.add(roofBottom);
-  const roofBand = shadow(new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.58, 7.0), orange));
+  const roofBand = shadow(new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.58, 8.6), orange));
   roofBand.position.set(0, 4.82, 0);
   g.add(roofBand);
 
   // Fascia sign
   const signMat = new THREE.MeshStandardMaterial({ map: createGasSignTexture(), roughness: 0.55 });
   const signF = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.05), signMat);
-  signF.position.set(0, 4.82, 3.53);
+  signF.position.set(0, 4.82, 4.33);
   g.add(signF);
   const signE = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.05), signMat);
-  signE.position.set(5.83, 4.82, 0);
+  signE.position.set(7.63, 4.82, 0);
   signE.rotation.y = Math.PI / 2;
   g.add(signE);
 
   // 4 chunky support columns
-  for (const [px, pz] of [[-4.2, -2.0], [4.2, -2.0], [-4.2, 2.0], [4.2, 2.0]]) {
+  for (const [px, pz] of [[-5.8, -2.5], [5.8, -2.5], [-5.8, 2.5], [5.8, 2.5]]) {
     const col = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.55, 4.25, 0.55), cream));
     col.position.set(px, 2.2, pz);
     g.add(col);
@@ -915,12 +915,12 @@ export function createGasStation() {
   }
 
   // Pump island & 2 fuel pumps
-  const island = shadow(new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.24, 1.25), mat(0xa8aeb3)));
+  const island = shadow(new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.24, 1.45), mat(0xa8aeb3)));
   island.position.set(0, 0.24, 0);
   g.add(island);
 
   const pumpTex = new THREE.MeshStandardMaterial({ map: createGasPumpFrontTexture(), roughness: 0.5 });
-  for (const px of [-2.0, 2.0]) {
+  for (const px of [-3.0, -1.0, 1.0, 3.0]) {
     const pump = shadow(new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.72, 0.58), [
       cream, cream, orange, mat(0x555c63), pumpTex, pumpTex,
     ]));
