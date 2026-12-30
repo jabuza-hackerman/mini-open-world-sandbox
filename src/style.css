@@ -248,6 +248,14 @@ kbd {
   margin-left: 4px;
 }
 
+.hud-objective {
+  margin-top: 6px;
+  color: #d9e8f4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .hud-phase-tag {
   margin-top: 7px;
   font-size: 0.68rem;
