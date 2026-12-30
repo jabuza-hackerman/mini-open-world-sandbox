@@ -50,6 +50,11 @@ function boot() {
   const hud = new HUD(world.mapData);
   const dialogue = new DialogueSystem(hud);
 
+  const syncCollectedStars = () => {
+    const collected = new Set(missionSystem.collectedIds);
+    for (const star of world.stars) star.visible = !collected.has(star.userData.starId);
+  };
+
   // Register Phase 1 world interactions (diegetic prompts match reference composition!)
   const leaveVehicle = (spot) => {
     if (!driving) return;
@@ -160,8 +165,8 @@ function boot() {
     onInteract: () => {
       hud.showDialogue(
         'Sunset Beach Pier',
-        'You spotted one of the hidden golden stars waiting for Phase 4 collectibles! Nice exploring.',
-        'HIDDEN SPOT'
+        'A peaceful view over Harborview Bay. Keep exploring to find the town’s hidden treasures.',
+        'LANDMARK'
       );
     },
   });
@@ -202,6 +207,8 @@ function boot() {
       vehicles.forEach((v) => v.reset());
       player.resetToSpawn();
       inventory.load([]);
+      missionSystem.reset();
+      syncCollectedStars();
       dialogue.load(null);
       npcs.forEach((n) => n.reset());
       gameCamera.resetOrbit();
@@ -215,6 +222,8 @@ function boot() {
         vehicles.forEach((v) => v.reset(save.vehicles?.find?.((s) => s.id === v.id)));
         player.setState(save.player);
         inventory.load(save.inventory || []);
+        missionSystem.load(save.missions);
+        syncCollectedStars();
         dialogue.load(save.npcs);
         npcs.forEach((n) => n.reset());
         gameCamera.resetOrbit();
@@ -373,6 +382,20 @@ function boot() {
     for (const npc of npcs) npc.update(dt, npcState);
     dayNight.update(player.position);
 
+    // Phase 4: collect hidden golden stars while exploring on foot.
+    if (mode === 'playing' && !driving && !hud.isMapOpen() && !hud.isDialogueOpen()) {
+      for (const star of world.stars) {
+        if (!star.visible) continue;
+        const dist = Math.hypot(player.position.x - star.position.x, player.position.z - star.position.z);
+        if (dist <= 1.45 && missionSystem.collectStar(star.userData.starId)) {
+          star.visible = false;
+          inventory.add('golden-star');
+          hud.showToast(`Golden Star found! +100 points (${missionSystem.collectedIds.length}/3)`, 2.8);
+          if (missionSystem.collectedIds.length === 3) hud.showToast('Explorer mission complete! All 3 golden stars found. +300 points!', 4);
+        }
+      }
+    }
+
     // Interactions & Diegetic Floating Tags
     const activeTarget = interaction.update(
       player.position,
@@ -411,6 +434,7 @@ function boot() {
     // HUD updates
     if (mode === 'playing') {
       hud.updateStats(player, world.getZoneName(player.position.x, player.position.z));
+      hud.updateProgress(missionSystem);
       hud.setInteractPrompt(hud.isDialogueOpen() || hud.isMapOpen() ? null : driving ? { verb: 'Exit Vehicle' } : activeTarget);
       hud.renderMinimap(player);
       if (hud.isMapOpen()) {
