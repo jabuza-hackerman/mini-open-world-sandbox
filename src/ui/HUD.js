@@ -9,6 +9,8 @@ export class HUD {
     this.moneyEl = document.getElementById('hud-money');
     this.starsEl = document.getElementById('hud-stars');
     this.scoreEl = document.getElementById('hud-score');
+    this.itemsEl = document.getElementById('hud-items');
+    this.objectiveEl = document.getElementById('hud-objective');
     this.zoneEl = document.getElementById('hud-zone');
     this.fpsEl = document.getElementById('hud-fps');
     this.interactPill = document.getElementById('hud-interact-pill');
@@ -54,10 +56,12 @@ export class HUD {
     }
   }
 
-  updateProgress(missions) {
+  updateProgress(missions, inventory) {
     const collected = missions?.collectedIds?.length || 0;
     if (this.starsEl) this.starsEl.textContent = `${collected}/3`;
     if (this.scoreEl) this.scoreEl.textContent = `${missions?.score || 0}`;
+    if (this.itemsEl) this.itemsEl.textContent = `${inventory?.count('golden-star') || 0}`;
+    if (this.objectiveEl) this.objectiveEl.textContent = collected >= 3 ? 'Explorer mission complete!' : `Objective: Find all 3 hidden golden stars (${collected}/3)`;
   }
 
   setInteractPrompt(target) {
