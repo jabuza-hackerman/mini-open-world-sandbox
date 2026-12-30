@@ -7,6 +7,8 @@ export class HUD {
     this.healthFill = document.getElementById('hud-health-fill');
     this.healthText = document.getElementById('hud-health-text');
     this.moneyEl = document.getElementById('hud-money');
+    this.starsEl = document.getElementById('hud-stars');
+    this.scoreEl = document.getElementById('hud-score');
     this.zoneEl = document.getElementById('hud-zone');
     this.fpsEl = document.getElementById('hud-fps');
     this.interactPill = document.getElementById('hud-interact-pill');
@@ -50,6 +52,12 @@ export class HUD {
     if (this.zoneEl.textContent !== zoneName) {
       this.zoneEl.textContent = zoneName;
     }
+  }
+
+  updateProgress(missions) {
+    const collected = missions?.collectedIds?.length || 0;
+    if (this.starsEl) this.starsEl.textContent = `${collected}/3`;
+    if (this.scoreEl) this.scoreEl.textContent = `${missions?.score || 0}`;
   }
 
   setInteractPrompt(target) {
