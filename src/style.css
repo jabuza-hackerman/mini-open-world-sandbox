@@ -230,6 +230,24 @@ kbd {
   color: #d6f7f7;
 }
 
+.hud-progress-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f7e8bd;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.hud-progress-row strong {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
 .hud-phase-tag {
   margin-top: 7px;
   font-size: 0.68rem;
