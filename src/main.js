@@ -46,7 +46,7 @@ function boot() {
   world.mapData.npcs = npcs; // maps read live x/z
   const inventory = new Inventory();
   const missionSystem = new MissionSystem();
-  const interaction = new InteractionSystem(promptLayer);
+  const interaction = new InteractionSystem(promptLayer, scene, canvas);
   const hud = new HUD(world.mapData);
   const dialogue = new DialogueSystem(hud);
 
@@ -74,6 +74,7 @@ function boot() {
       verb: `Drive ${v.name}`,
       radius: 3.2,
       alwaysVisible: v.id === 'sedan',
+      object3D: v.mesh,
       getPosition: () => v.getInteractPosition(),
       onInteract: () => {
         driving = v;
@@ -95,6 +96,7 @@ function boot() {
       verb: 'Talk',
       radius: npc.id === 'toby' ? 3.4 : 2.6,
       alwaysVisible: Boolean(npc.def.alwaysVisible),
+      object3D: npc.group,
       getPosition: () => npc.getInteractPosition(),
       onInteract: () => {
         npc.faceToward(player.position);
@@ -110,6 +112,7 @@ function boot() {
     verb: 'Check Mini Mart',
     radius: 3.2,
     alwaysVisible: false,
+    object3D: world.interactiveObjects.minimart,
     getPosition: () => ({ x: -14.2, y: 2.35, z: 4.15 }),
     onInteract: () => {
       hud.showDialogue(
@@ -127,6 +130,7 @@ function boot() {
     verb: 'Inspect Pumps',
     radius: 3.4,
     alwaysVisible: false,
+    object3D: world.interactiveObjects.gas,
     getPosition: () => ({ x: -14.6, y: 2.45, z: -24.2 }),
     onInteract: () => {
       hud.showDialogue(
@@ -144,6 +148,7 @@ function boot() {
     verb: 'Admire Fountain',
     radius: 3.8,
     alwaysVisible: false,
+    object3D: world.interactiveObjects.fountain,
     getPosition: () => ({ x: 19.6, y: 2.75, z: -3.5 }),
     onInteract: () => {
       hud.showDialogue(
@@ -161,6 +166,7 @@ function boot() {
     verb: 'Look Out',
     radius: 3.4,
     alwaysVisible: false,
+    object3D: world.interactiveObjects.pier,
     getPosition: () => ({ x: 0, y: 1.9, z: -58.8 }),
     onInteract: () => {
       hud.showDialogue(
@@ -398,7 +404,7 @@ function boot() {
 
     // Interactions & Diegetic Floating Tags
     const activeTarget = interaction.update(
-      player.position,
+      player,
       gameCamera.camera,
       window.innerWidth,
       window.innerHeight,
