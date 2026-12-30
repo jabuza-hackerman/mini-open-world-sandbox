@@ -956,11 +956,10 @@ export class World {
     addRoad(-36.8, 54.0, 7.4, 26.0);
     addRoad(36.8, 54.0, 7.4, 26.0);
     addRoad(0, 65.0, 81.0, 6.2);
-    addRoad(0, 48.0, 81.0, 6.2);
-    for (const x of [-20.2, 20.2]) {
-      addWalk(x, 48.0, 25.6, 2.2);
-      addWalk(x, 63.0, 25.6, 2.2);
-    }
+    addRoad(0, 48.0, 81.0, 7.0);
+    // Short paved garden paths connect the main avenue to each new front porch.
+    addWalk(-10.0, 55.0, 10.0, 2.2);
+    addWalk(10.0, 55.0, 10.0, 2.2);
 
     const homes = [
       { x: -20.0, z: 55.0, rotation: Math.PI, label: 'Southwest Garden Home', wallColor: 0xe9dfc8, roofColor: 0x6b8297, doorColor: 0xd77a4a },
