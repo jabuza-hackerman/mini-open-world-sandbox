@@ -35,6 +35,7 @@ export class World {
     this.animatedClouds = [];
     this.fountainDrops = [];
     this.stars = [];
+    this.interactiveObjects = {};
     this.oceanFoam = null;
     this.oceanFoamOuter = null;
     this.oceanPlane = null;
@@ -508,6 +509,7 @@ export class World {
 
     // Hero Mini Mart Building (matching reference left side!)
     const miniMart = createMiniMart();
+    this.interactiveObjects.minimart = miniMart;
     miniMart.position.set(-18.6, 0.04, 3.8);
     this.scene.add(miniMart);
     this.addBoxCollider(-18.6, 3.8, 8.2, 11.2, 4.5, 'Mini Mart', { occludesCamera: true });
@@ -721,6 +723,7 @@ export class World {
 
     // Tiered stone fountain with animated droplets
     const fountain = createFountain();
+    this.interactiveObjects.fountain = fountain;
     fountain.position.set(19.6, 0.05, -3.5);
     this.scene.add(fountain);
     this.fountainDrops = fountain.userData.drops || [];
@@ -791,6 +794,7 @@ export class World {
   _buildCommercialAndGasStation() {
     // SUN GAS Station (visible straight ahead left down Main Ave!)
     const gas = createGasStation();
+    this.interactiveObjects.gas = gas;
     gas.position.set(-14.6, 0.02, -24.2);
     this.scene.add(gas);
     // Concrete apron slab: BoxGeometry(12.2, 0.14, 9.2) at local y=0.07 in group at y=0.02 -> top = 0.16
@@ -868,6 +872,7 @@ export class World {
 
     // Wooden Ocean Pier extending out into the surf (z: -60.75 to -41.25, top = 0.45)
     const pier = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.38, 19.5), plankMat);
+    this.interactiveObjects.pier = pier;
     pier.position.set(0, 0.26, -51.0);
     pier.receiveShadow = true;
     pier.castShadow = true;
