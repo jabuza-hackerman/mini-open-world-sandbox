@@ -117,7 +117,7 @@ function boot() {
     onInteract: () => {
       hud.showDialogue(
         'Mini Mart',
-        'Cold drinks, snacks, and late-night essentials. Interior access and shop purchases will unlock with the mission & inventory update in Phase 4.',
+        'Cold drinks, snacks, and late-night essentials. Welcome to Harborview’s neighborhood convenience store.',
         'LOCATION'
       );
     },
