@@ -697,7 +697,7 @@ export class World {
       const t = createTree(type, sc, sd);
       t.position.set(tx, 0, tz);
       this.scene.add(t);
-      this.addBoxCollider(tx, tz, 0.72, 0.72, 4, 'Tree');
+      this.addBoxCollider(tx, tz, 0.9, 0.9, 4.2, 'Tree');
       this.mapData.trees.push({ x: tx, z: tz, c: type === 'orange' ? '#ea8636' : type === 'pink' ? '#e084a4' : type === 'gold' ? '#e5b83b' : '#62a64b', r: 1.3 * sc });
     }
   }
@@ -958,7 +958,6 @@ export class World {
     addRoad(0, 65.0, 81.0, 6.2);
     addRoad(0, 48.0, 81.0, 6.2);
     for (const x of [-20.2, 20.2]) {
-      addWalk(x, 55.5, 2.4, 13.0);
       addWalk(x, 48.0, 25.6, 2.2);
       addWalk(x, 63.0, 25.6, 2.2);
     }
@@ -1099,6 +1098,7 @@ export class World {
   }
 
   getZoneName(x, z) {
+    if (z > 47.0) return 'Garden District';
     if (z < -41.2) return 'Sunset Beach';
     if (z < -36.5) return 'Boardwalk';
     if (x < -7.4 && z < -17.0 && z > -36.5) return 'Gas Station';
