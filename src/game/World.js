@@ -993,13 +993,14 @@ export class World {
   _buildHiddenSpots() {
     // Decorative exploration preview pickups (active collection & missions in Phase 4!)
     const spots = [
-      { x: 0.0, z: -58.8, y: 0.45, label: 'Pier Star' },
-      { x: -30.5, z: 12.2, y: 0.05, label: 'Alley Star' },
-      { x: 26.8, z: -7.5, y: 0.05, label: 'Park Star' },
+      { id: 'pier-star', x: 0.0, z: -58.8, y: 0.45, label: 'Pier Star' },
+      { id: 'alley-star', x: -30.5, z: 12.2, y: 0.05, label: 'Alley Star' },
+      { id: 'park-star', x: 26.8, z: -7.5, y: 0.05, label: 'Park Star' },
     ];
     for (const s of spots) {
       const star = createHiddenStar();
       star.position.set(s.x, s.y, s.z);
+      star.userData.starId = s.id;
       this.scene.add(star);
       this.stars.push(star);
     }
@@ -1090,7 +1091,7 @@ export class World {
 
     // Spin hidden star props
     for (const s of this.stars) {
-      if (s.userData.mesh) {
+      if (s.visible && s.userData.mesh) {
         s.userData.mesh.rotation.y = elapsed * 1.6;
         s.userData.mesh.position.y = 0.9 + Math.sin(elapsed * 2.5 + s.position.x) * 0.14;
       }
